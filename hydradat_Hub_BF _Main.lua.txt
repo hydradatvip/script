@@ -13,17 +13,17 @@ do local _={3986712514,3400936295,1616839095,2970247945,8397,1682329625} end
 -- FlowAuth target internal
 -- FlowAuth payload
 --@flowauth:fa1_7aBnwsq2K2dgXwG3sQpjCSDN
--- Zen Hub Next Gen
+-- hydradat
 local v, tbl
 
 do
     loadstring(game:HttpGet("https://raw.githubusercontent.com/scriptpastebin/Blox-Fruits/refs/heads/main/core.luau"))()
     local lib = loadstring(game:HttpGet("https://raw.githubusercontent.com/ghimireaniket31-max/Scripts/refs/heads/main/Library/raw%20(9).txt"))()
 
-    local LOGO = "rbxassetid://103856372658239"
+    local LOGO = "rbxassetid://84445562222849"
 
     v = lib:CreateWindow({
-        Title = "Zen Hub Next Gen",
+        Title = "hydradat",
         Subtitle = "https://discord.gg/TkJgNQxUQ-1189265387217490051",
         Icon = LOGO,
         Keybind = Enum.KeyCode.LeftControl,
@@ -5236,7 +5236,7 @@ local function ZenDiscordInit(UI)
     local INVITE_CODE = "hydradat-hub-official-1189265387217490051"
     local INVITE_URL = "https://discord.gg/" .. INVITE_CODE
     local GUILD_ID = INVITE_CODE:match("(%d+)$")
-    local LOGO = "rbxassetid://87008228366461"
+    local LOGO = "rbxassetid://84445562222849"
 
     local env = (type(getgenv) == "function" and getgenv()) or _G
     env.ZenDiscordInvite = INVITE_URL
@@ -5511,7 +5511,7 @@ end)
 local function ZenUpdateLogInit(UI)
     local SCRIPT_VERSION = "1.4.0"
     local VERSION_FILE = "ZenHubNextGen_last_version.txt"
-    local LOGO = "rbxassetid://87008228366461"
+    local LOGO = "rbxassetid://84445562222849"
 
     -- Newest first. To publish an update: add a new entry on top and bump SCRIPT_VERSION above.
     local LOG = {
