@@ -461,10 +461,10 @@ do
     })
 
     Ecto = v18
-    tbl.Main:AddSection("Chest")
+    tbl.Main:AddSection("rương")
 
     local v19 = tbl.Main:AddToggle({
-        Name = "Auto Farm Chest",
+        Name = "nhặt rương bình thường",
         Description = "",
         Default = false,
         Callback = function(autoFarmChest)
@@ -475,7 +475,7 @@ do
     ChestTW = v19
 
     local v20 = tbl.Main:AddToggle({
-        Name = "Auto Chest Bypass",
+        Name = "nhặt rương Bypass",
         Description = "",
         Default = false,
         Callback = function(autoChestBP)
@@ -563,7 +563,7 @@ do
     ChestBP = v20
 
     local v21 = tbl.Main:AddToggle({
-        Name = "Stop Items",
+        Name = "dừng khi có vượt phẩm",
         Description = "",
         Default = true,
         Callback = function(stopWhenChalice)
@@ -575,7 +575,7 @@ do
     tbl.Main:AddSection("Collect Berry")
 
     local v22 = tbl.Main:AddToggle({
-        Name = "Auto Farm Berry",
+        Name = "nhặt Berry",
         Description = "",
         Default = false,
         Callback = function(autoBerry)
