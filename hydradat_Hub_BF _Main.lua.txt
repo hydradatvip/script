@@ -400,7 +400,7 @@ do
         end,
     })
 
-    tbl.Main:AddSection("Farming")
+    tbl.Main:AddSection("tự cày")
 
     local v14 = tbl.Main:AddToggle({
         Name = "Auto Farm Level",
@@ -1166,7 +1166,7 @@ do
     })
 
     require(game.ReplicatedStorage.EventConfig.MagnetEvent26)
-    tbl.Main:AddSection("Update 30 / Magnet Token")
+    tbl.Main:AddSection("này hết sự kiện rồi")
     local v46 = tbl.Main:AddParagraph("Magnet Event Status", "Loading...")
     local Status = tbl.Main:AddParagraph("Status", "Status : Idle")
 
