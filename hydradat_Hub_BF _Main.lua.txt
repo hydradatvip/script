@@ -30,10 +30,6 @@ do
         ConfigurationSaving = {FolderName = "hydradatHubNextGen"},
     })
 
-    pcall(function()
-        v:SetToggleButton(true)
-        v:SetToggleButtonIcon(LOGO)
-    end)
 
     do
     -- Compatibility layer: keeps the old Add* calls working on the new library.
