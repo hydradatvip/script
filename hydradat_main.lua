@@ -1,0 +1,1 @@
+loadstring(game:HttpGet("https://raw.githubusercontent.com/hydradatvip/script/refs/heads/main/mahoa.txt"))()
