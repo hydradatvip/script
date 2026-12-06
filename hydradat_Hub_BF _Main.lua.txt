@@ -430,7 +430,7 @@ do
     ClosetMons = v15
 
     local v16 = tbl.Main:AddToggle({
-        Name = "Auto Factory Raid",
+        Name = "tự đánh nhà máy",
         Description = "",
         Default = false,
         Callback = function(autoFactory)
@@ -908,7 +908,7 @@ do
         end,
     })
 
-    tbl.Main:AddSection("Farming Bone")
+    tbl.Main:AddSection("cày xương")
     local Bones = tbl.Main:AddParagraph("Bones", "")
 
     spawn(function()
@@ -1104,7 +1104,7 @@ do
     })
 
     FarmAllBoss = v45
-    tbl.Main:AddSection("Farming Mastery")
+    tbl.Main:AddSection("cày thông thạo")
 
     tbl.Main:AddDropdown({
         Name = "Choose Island",
