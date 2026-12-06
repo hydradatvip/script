@@ -130,19 +130,19 @@ do
     -- tab order in the sidebar = creation order
     tbl.UpdateLog = v:MakeTab({Title = "Tab Update Log", Icon = "scroll-text"}) -- right below Home
     tbl.Info = v:MakeTab({Title = "Tab Info And Status", Icon = "Info"})
-    tbl.Main = v:MakeTab({Title = "Tab Farming", Icon = "rbxassetid://7733960981"})
-    tbl.SecretQuest = v:MakeTab({Title = "Tab Secret Quest", Icon = "scroll"}) -- right below Farming
-    tbl.Settings = v:MakeTab({Title = "Tab Setting", Icon = "rbxassetid://7734053495"})
-    tbl.Fish = v:MakeTab({Title = "Tab Fishing", Icon = "rbxassetid://127664059821666"})
+    tbl.Main = v:MakeTab({Title = "Tab tự cày", Icon = "rbxassetid://7733960981"})
+    tbl.SecretQuest = v:MakeTab({Title = "Tab nhiệm vụ ẩn sea1", Icon = "scroll"}) -- right below Farming
+    tbl.Settings = v:MakeTab({Title = "Tab cài đặt", Icon = "rbxassetid://7734053495"})
+    tbl.Fish = v:MakeTab({Title = "Tab câu cá", Icon = "rbxassetid://127664059821666"})
     tbl.Quests = v:MakeTab({Title = "Tab Quest And Item", Icon = "rbxassetid://13075622619"})
-    tbl.SeaEvent = v:MakeTab({Title = "Tab Sea Event", Icon = "waves"})
+    tbl.SeaEvent = v:MakeTab({Title = "Tab sự kiện biển", Icon = "waves"})
     tbl.Race = v:MakeTab({Title = "Tab Mirage And Race", Icon = "rbxassetid://11162889532"})
-    tbl.Prehistoric = v:MakeTab({Title = "Tab Volcano Event", Icon = "tent"})
+    tbl.Prehistoric = v:MakeTab({Title = "Tab Đảo núi lửa", Icon = "tent"})
     tbl.Esp = v:MakeTab({Title = "Tab Stats And Esp", Icon = "rbxassetid://7040410130"})
     tbl.Raids = v:MakeTab({Title = "Tab Fruit And Raid", Icon = "rbxassetid://11155986081"})
     tbl.Combat = v:MakeTab({Title = "Tab Local Player", Icon = "rbxassetid://13075651575"})
-    tbl.Travel = v:MakeTab({Title = "Tab Teleport", Icon = "locate"})
-    tbl.Shop = v:MakeTab({Title = "Tab Shopping", Icon = "rbxassetid://6031265976"})
+    tbl.Travel = v:MakeTab({Title = "Tab Dịch chuyển", Icon = "locate"})
+    tbl.Shop = v:MakeTab({Title = "Tab cửa hàng", Icon = "rbxassetid://6031265976"})
     tbl.Misc = v:MakeTab({Title = "Tab Miscellaneous", Icon = "rbxassetid://10709783577"})
 
     tbl.Info:AddSection("Status Server")
