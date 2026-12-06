@@ -403,7 +403,7 @@ do
     tbl.Main:AddSection("tự cày")
 
     local v14 = tbl.Main:AddToggle({
-        Name = "Auto Farm Level",
+        Name = "tự động cày level",
         Description = "",
         Default = false,
         Callback = function(level)
@@ -419,7 +419,7 @@ do
     FarmLevel = v14
 
     local v15 = tbl.Main:AddToggle({
-        Name = "Auto Farm Nearest",
+        Name = "đánh quái ở gần",
         Description = "",
         Default = false,
         Callback = function(autoFarmNear)
@@ -441,7 +441,7 @@ do
     FactoryRaids = v16
 
     local v17 = tbl.Main:AddToggle({
-        Name = "Auto Pirate Raid",
+        Name = "đánh hải tặc sea3",
         Description = "",
         Default = false,
         Callback = function(autoRaidCastle)
@@ -452,7 +452,7 @@ do
     CastleRaids = v17
 
     local v18 = tbl.Main:AddToggle({
-        Name = "Auto Farm Ectoplasm",
+        Name = "Cày vật chất kì dị",
         Description = "",
         Default = false,
         Callback = function(autoEctoplasm)
