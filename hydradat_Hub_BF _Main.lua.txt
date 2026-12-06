@@ -392,7 +392,7 @@ do
     WeaponDropdown = v13
 
     tbl.Main:AddDropdown({
-        Name = "UI Scale",
+        Name = "giao diện menu",
         Options = {"Small", "Normal", "Big"},
         Default = "Normal",
         Callback = function(arg)
@@ -586,7 +586,7 @@ do
     Berry = v22
 
     local v23 = tbl.Main:AddToggle({
-        Name = "Auto Farm Berry + Hop",
+        Name = "tự nhặt Berry + Hop sv",
         Description = "",
         Default = false,
         Callback = function(autoBerryH)
@@ -5527,7 +5527,7 @@ local function ZenUpdateLogInit(UI)
                 "Auto attack for Shark, Piranha, Terror Shark, Fish Crew, Haunted Crew, Pirate Grand Brigade, Fish Boat and Sea Beast",
                 "Auto Attack Leviathan, Auto Teleport Frozen Dimension and Auto Drive back to port",
                 "Auto Find Kitsune, Mirage and Prehistoric Island, plus Kitsune shrine teleport, Azure Ember collect and trade",
-                "Auto Sea Status line in the Sea Event tab",
+                "Auto Sea Status line in the sự kiện biển tab",
             },
             Fixed = {
                 "Sea event toggles did nothing because their logic lived in an outdated remote file",
@@ -6964,7 +6964,7 @@ end
 BringMob = function() end
 
 UsedualFlock = function()
-    local wanted = Settings["Select Weapon"] == "Sword" and "Sword" or "Melee"
+    local wanted = Settings["chọn cái cày"] == "Sword" and "Sword" or "Melee"
     local tool = NameWeapon(wanted, true)
     if not tool then
         for _,it in ipairs(GetInventoryItems()) do
