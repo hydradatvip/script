@@ -24,7 +24,7 @@ do
 
     v = lib:CreateWindow({
         Title = "hydradat",
-        Subtitle = "https://discord.gg/TkJgNQxUQ-1189265387217490051",
+        Subtitle = "https://discord.gg/TkJgNQxUQ",
         Icon = LOGO,
         Keybind = Enum.KeyCode.LeftControl,
         ConfigurationSaving = {FolderName = "hydradatHubNextGen"},
