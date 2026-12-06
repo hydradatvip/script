@@ -1,4 +1,4 @@
-FlowAuth LRM compatibility variables
+-- FlowAuth LRM compatibility variables
 -- FlowAuth console: normal
 LRM_IsUserPremium=false
 LRM_KeyTier="keyless"
