@@ -5233,7 +5233,7 @@ local function ZenDiscordInit(UI)
     local HttpService = game:GetService("HttpService")
     local TweenService = game:GetService("TweenService")
 
-    local INVITE_CODE = "hydradat-hub-official-1189265387217490051"
+    local INVITE_CODE = "https://discord.gg/TkJgNQxUQ"
     local INVITE_URL = "https://discord.gg/" .. INVITE_CODE
     local GUILD_ID = INVITE_CODE:match("(%d+)$")
     local LOGO = "rbxassetid://84445562222849"
