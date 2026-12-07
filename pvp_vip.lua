@@ -229,7 +229,7 @@ Bc:CreateToggle({
 
 Bc:CreateSection("Đánh kata")
 Bc:CreateToggle({
-    Name = "Fram quanh triều hoàng kata",
+    Name = "Fram quái và triệu hồi kata",
     CurrentValue = false,
     Flag = "ToggleAutoKata",
     Callback = function(_c)
