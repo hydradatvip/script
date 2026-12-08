@@ -601,9 +601,9 @@ PvPTab:CreateToggle({
 })
 
 -- ==========================================
--- TAB 4: ĐẢO BÓNG
+-- TAB 4: ĐẢO BÍ ẨN
 -- ==========================================
-local MirageTab = Window:CreateTab("Đảo Bóng 🏝️", 4483362458)
+local MirageTab = Window:CreateTab("Đảo Bí Ẩn 🏝️", 4483362458)
 MirageTab:CreateSection("Trạng thái quét Đảo Bóng (Mirage Island)")
 
 local MirageParagraph = MirageTab:CreateParagraph({
