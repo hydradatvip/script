@@ -604,7 +604,7 @@ PvPTab:CreateToggle({
 -- TAB 4: ĐẢO BÍ ẨN
 -- ==========================================
 local MirageTab = Window:CreateTab("Đảo Bí Ẩn 🏝️", 4483362458)
-MirageTab:CreateSection("Trạng thái quét Đảo Bóng (Mirage Island)")
+MirageTab:CreateSection("Trạng thái quét Đảo Bí Ẩn (Mirage Island)")
 
 local MirageParagraph = MirageTab:CreateParagraph({
     Title = "Quét Mirage Island",
@@ -633,7 +633,7 @@ task.spawn(function()
     end
 end)
 
-MirageTab:CreateSection("Tính năng di chuyển Đảo Bóng")
+MirageTab:CreateSection("Tính năng di chuyển Đảo Bí Ẩn")
 MirageTab:CreateToggle({
     Name = "Bay đến đảo",
     CurrentValue = false,
