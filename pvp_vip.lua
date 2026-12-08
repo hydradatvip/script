@@ -1,173 +1,167 @@
+-- Hydradat Hub (Blox Fruits)
+-- Core loader
 task.spawn(function()
     pcall(function()
         loadstring(game:HttpGet("https://raw.githubusercontent.com/scriptpastebin/Blox-Fruits/refs/heads/main/core.luau"))()
     end)
 end)
 
-local okRayfield, pj = pcall(function()
+-- Rayfield UI loader (kèm link dự phòng)
+local okRayfield, Rayfield = pcall(function()
     return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
 end)
-if not okRayfield or type(pj) ~= "table" then
-    okRayfield, pj = pcall(function()
+if not okRayfield or type(Rayfield) ~= "table" then
+    okRayfield, Rayfield = pcall(function()
         return loadstring(game:HttpGet("https://raw.githubusercontent.com/shlexware/Rayfield/main/source"))()
     end)
 end
-if not okRayfield or type(pj) ~= "table" then
-    warn("Không tải được thư viện Rayfield!")
+if not okRayfield or type(Rayfield) ~= "table" then
+    warn("[Hydradat] Không tải được Rayfield UI!")
     return
 end
 
-local sd = game:GetService("Players")
-local Ng = game:GetService("RunService")
-local Xi = game:GetService("Lighting")
-local Ug = sd.LocalPlayer
-local ce = workspace.CurrentCamera
-local hd = nil
-local Pg = false
-local Mg = nil
-local Eg = nil
-local Ad = false
-local Bd = nil
-local Le = false
-local Je = nil
-local vf = nil
-local Ye = nil
-local af = nil
-local xf = nil
-local Ef = false
-local Ff = nil
-local Of = {}
+-- Services & State
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+local targetName = nil
+local isFlying = false
+local flyConn = nil
+local noclipConn = nil
+
+local aimEnabled = false
+local aimConn = nil
+
+local espEnabled = false
+local espConn = nil
+local beamObj, att0, att1, espGui, espLabel = nil, nil, nil, nil, nil
+
+local hitboxEnabled = false
+local hitboxConn = nil
+local originalSizes = {}
+
+-- Walk on water
 _G.WalkWater_Part = true
 task.spawn(function()
     while task.wait(1) do
         pcall(function()
             if _G.WalkWater_Part then
-                local y = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("WaterBase-Plane")
-                if y then
-                    y.Size = Vector3.new(1000, 112, 1000)
+                local mapFolder = workspace:FindFirstChild("Map")
+                local waterPlane = mapFolder and mapFolder:FindFirstChild("WaterBase-Plane")
+                if waterPlane then
+                    waterPlane.Size = Vector3.new(1000, 112, 1000)
                 end
             end
         end)
     end
 end)
 
-local function ud()
-    local I = {}
-    for _, F in ipairs(sd:GetPlayers()) do
-        if F ~= Ug then
-            table.insert(I, F.Name)
+-- Helper functions
+local function getPlayerList()
+    local list = {}
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer then
+            table.insert(list, plr.Name)
         end
     end
-    if #I == 0 then
-        table.insert(I, "Không có người chơi khác")
+    if #list == 0 then
+        table.insert(list, "Không có người chơi khác")
     end
-    return I
+    return list
 end
 
-local function Sg()
-    if not hd or hd == "" or hd == "Không có người chơi khác" then
+local function getTarget()
+    if not targetName or targetName == "" or targetName == "Không có người chơi khác" then
         return nil, nil
     end
-    local Y = sd:FindFirstChild(hd)
-    if Y and Y.Character and Y.Character:FindFirstChild("HumanoidRootPart") then
-        local W = Y.Character:FindFirstChild("Humanoid")
-        if W and W.Health > 0 then
-            return Y, Y.Character.HumanoidRootPart
-        end
+    local plr = Players:FindFirstChild(targetName)
+    local char = plr and plr.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChild("Humanoid")
+    if plr and hrp and hum and hum.Health > 0 then
+        return plr, hrp
     end
     return nil, nil
 end
 
-local function ee()
-    Ad = false
-    if Bd then
-        Bd:Disconnect()
-        Bd = nil
+local function stopAim()
+    aimEnabled = false
+    if aimConn then
+        aimConn:Disconnect()
+        aimConn = nil
     end
-    local ia = Ug.Character
-    local ka = ia and ia:FindFirstChild("Humanoid")
-    if ka then
-        ka.AutoRotate = true
+    local char = LocalPlayer.Character
+    local hum = char and char:FindFirstChild("Humanoid")
+    if hum then
+        hum.AutoRotate = true
     end
 end
 
-local function Kh()
-    Pg = false
-    if Mg then
-        Mg:Disconnect()
-        Mg = nil
+local function stopFollowFly()
+    isFlying = false
+    if flyConn then
+        flyConn:Disconnect()
+        flyConn = nil
     end
-    if Eg then
-        Eg:Disconnect()
-        Eg = nil
+    if noclipConn then
+        noclipConn:Disconnect()
+        noclipConn = nil
     end
-    local Ca = Ug.Character
-    if Ca then
-        local Aa = Ca:FindFirstChild("Humanoid")
-        if Aa then
-            Aa.PlatformStand = false
-            Aa:ChangeState(Enum.HumanoidStateType.GettingUp)
+    local char = LocalPlayer.Character
+    if char then
+        local hum = char:FindFirstChild("Humanoid")
+        if hum then
+            hum.PlatformStand = false
+            hum:ChangeState(Enum.HumanoidStateType.GettingUp)
         end
-        local Ka = Ca:FindFirstChild("HumanoidRootPart")
-        if Ka then
-            Ka.AssemblyLinearVelocity = Vector3.zero
-            Ka.AssemblyAngularVelocity = Vector3.zero
-            Ka.Velocity = Vector3.zero
-            local Ma = Ka:FindFirstChild("HydradatFlyAttachment")
-            local Oa = Ka:FindFirstChild("HydradatFlyVelocity")
-            if Ma then
-                Ma:Destroy()
-            end
-            if Oa then
-                Oa:Destroy()
-            end
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.AssemblyLinearVelocity = Vector3.zero
+            hrp.AssemblyAngularVelocity = Vector3.zero
+            hrp.Velocity = Vector3.zero
+            local att = hrp:FindFirstChild("HydradatFlyAttachment")
+            local lv = hrp:FindFirstChild("HydradatFlyVelocity")
+            if att then att:Destroy() end
+            if lv then lv:Destroy() end
         end
     end
 end
 
-local function yf()
-    if Je then
-        Je:Disconnect()
-        Je = nil
+local function clearBeamESP()
+    if espConn then
+        espConn:Disconnect()
+        espConn = nil
     end
-    if vf then
-        vf:Destroy()
-        vf = nil
-    end
-    if Ye then
-        Ye:Destroy()
-        Ye = nil
-    end
-    if af then
-        af:Destroy()
-        af = nil
-    end
-    if xf then
-        xf:Destroy()
-        xf = nil
-    end
+    if beamObj then beamObj:Destroy() beamObj = nil end
+    if att0 then att0:Destroy() att0 = nil end
+    if att1 then att1:Destroy() att1 = nil end
+    if espGui then espGui:Destroy() espGui = nil end
+    espLabel = nil
 end
 
-local function Wf()
-    if Ff then
-        Ff:Disconnect()
-        Ff = nil
+local function resetHitbox()
+    if hitboxConn then
+        hitboxConn:Disconnect()
+        hitboxConn = nil
     end
-    for _, ub in ipairs(sd:GetPlayers()) do
-        if ub ~= Ug and ub.Character then
-            local wb = ub.Character:FindFirstChild("HumanoidRootPart")
-            if wb and Of[ub] then
-                wb.Size = Of[ub]
-                wb.Transparency = 1
-                wb.CanCollide = false
-            end
+    for plr, oldSize in pairs(originalSizes) do
+        local hrp = plr and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.Size = oldSize
+            hrp.Transparency = 1
+            hrp.CanCollide = false
         end
     end
-    Of = {}
+    table.clear(originalSizes)
 end
 
-local di = pj:CreateWindow({
+-- Create Window
+local Window = Rayfield:CreateWindow({
     Name = "tiktok: hydradat",
     Icon = 0,
     LoadingTitle = "tiktok: hydradat",
@@ -183,198 +177,213 @@ local di = pj:CreateWindow({
     KeySystem = false
 })
 
-pj:Notify({
+Rayfield:Notify({
     Title = "tiktok: hydradat",
     Content = "Đã tạo menu thành công!",
     Duration = 5,
     Image = 4483362458
 })
 
-local Bc = di:CreateTab("Main", 4483362458)
-Bc:CreateSection("Chọn vũ khí cày")
-Bc:CreateDropdown({
+-- ==========================================
+-- TAB 1: MAIN
+-- ==========================================
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+MainTab:CreateSection("Chọn vũ khí cày")
+MainTab:CreateDropdown({
     Name = "Chọn vũ khí",
     Options = {"Melee", "Sword", "Blox Fruit", "Gun"},
     CurrentOption = {"Melee"},
     MultipleOptions = false,
     Flag = "DropdownChooseWP",
-    Callback = function(Gb)
-        _G.ChooseWP = Gb[1]
+    Callback = function(selected)
+        _G.ChooseWP = selected[1]
     end
 })
 
-Bc:CreateSection("Cài đặt Auto Farm")
-Bc:CreateToggle({
+MainTab:CreateSection("Cài đặt Auto Farm")
+MainTab:CreateToggle({
     Name = "Farm lv",
     CurrentValue = false,
     Flag = "ToggleAutoFarmLevel",
-    Callback = function(Kb)
-        _G.Level = Kb
+    Callback = function(val)
+        _G.Level = val
     end
 })
-Bc:CreateToggle({
+MainTab:CreateToggle({
     Name = "Đánh quái ở gần",
     CurrentValue = false,
     Flag = "ToggleAutoFarmNear",
-    Callback = function(Nb)
-        _G.AutoFarmNear = Nb
+    Callback = function(val)
+        _G.AutoFarmNear = val
     end
 })
 
-Bc:CreateSection("Cài đặt Cày Xương")
-Bc:CreateToggle({
+MainTab:CreateSection("Cài đặt Cày Xương")
+MainTab:CreateToggle({
     Name = "Fram xương",
     CurrentValue = false,
     Flag = "ToggleAutoFarmBone",
-    Callback = function(Rb)
-        _G.AutoFarm_Bone = Rb
+    Callback = function(val)
+        _G.AutoFarm_Bone = val
     end
 })
-Bc:CreateToggle({
+MainTab:CreateToggle({
     Name = "Random xương",
     CurrentValue = false,
     Flag = "ToggleAutoRandomBone",
-    Callback = function(Ub)
-        _G.Auto_Random_Bone = Ub
+    Callback = function(val)
+        _G.Auto_Random_Bone = val
     end
 })
 
-Bc:CreateSection("Đánh kata")
-Bc:CreateToggle({
+MainTab:CreateSection("Đánh kata")
+MainTab:CreateToggle({
     Name = "Fram quái triệu hồi kata",
     CurrentValue = false,
     Flag = "ToggleAutoKata",
-    Callback = function(_c)
-        _G.AutoSpawnCP = _c
-        _G.Auto_Cake_Prince = _c
+    Callback = function(val)
+        _G.AutoSpawnCP = val
+        _G.Auto_Cake_Prince = val
     end
 })
 
-Bc:CreateSection("Đánh rip_indra")
-Bc:CreateToggle({
+MainTab:CreateSection("Đánh rip_indra")
+MainTab:CreateToggle({
     Name = "Đánh rip_indra",
     CurrentValue = false,
     Flag = "ToggleAutoRipIndra",
-    Callback = function(dc)
-        _G.AutoRipIngay = dc
+    Callback = function(val)
+        _G.AutoRipIngay = val
     end
 })
 
-Bc:CreateSection("Elite")
-local wc = Bc:CreateParagraph({
+MainTab:CreateSection("Elite")
+local EliteStatusParagraph = MainTab:CreateParagraph({
     Title = "Elite Spawn",
     Content = "Status: ❌"
 })
 
-spawn(function()
-    local zc = ""
+task.spawn(function()
+    local lastStatus = ""
     while task.wait(0.5) do
         pcall(function()
-            local rs = game:GetService("ReplicatedStorage")
             local enemies = workspace:FindFirstChild("Enemies")
-            local hasElite = (rs:FindFirstChild("Diablo") or rs:FindFirstChild("Deandre") or rs:FindFirstChild("Urban") or (enemies and (enemies:FindFirstChild("Diablo") or enemies:FindFirstChild("Deandre") or enemies:FindFirstChild("Urban")))) and true or false
-            local Ac = hasElite and "✅" or "❌"
-            if Ac ~= zc then
-                wc:Set({
+            local hasElite = (
+                ReplicatedStorage:FindFirstChild("Diablo")
+                or ReplicatedStorage:FindFirstChild("Deandre")
+                or ReplicatedStorage:FindFirstChild("Urban")
+                or (enemies and (
+                    enemies:FindFirstChild("Diablo")
+                    or enemies:FindFirstChild("Deandre")
+                    or enemies:FindFirstChild("Urban")
+                ))
+            ) and true or false
+
+            local icon = hasElite and "✅" or "❌"
+            if icon ~= lastStatus then
+                EliteStatusParagraph:Set({
                     Title = "Elite Spawn",
-                    Content = "Status: " .. Ac
+                    Content = "Status: " .. icon
                 })
-                zc = Ac
+                lastStatus = icon
             end
         end)
     end
 end)
 
-Bc:CreateToggle({
+MainTab:CreateToggle({
     Name = "Đánh Elite",
     CurrentValue = false,
     Flag = "ToggleFarmEliteHunt",
-    Callback = function(Dc)
-        _G.FarmEliteHunt = Dc
+    Callback = function(val)
+        _G.FarmEliteHunt = val
     end
 })
 
-Bc:CreateLabel(" ")
-Bc:CreateSection("Nhặt rương")
-Bc:CreateToggle({
+MainTab:CreateLabel(" ")
+MainTab:CreateSection("Nhặt rương")
+MainTab:CreateToggle({
     Name = "Nhặt rương bình thường",
     CurrentValue = false,
     Flag = "ToggleAutoFarmChest",
-    Callback = function(Value)
-        _G.AutoFarmChest = Value
+    Callback = function(val)
+        _G.AutoFarmChest = val
     end
 })
-local Xc = di:CreateTab("Lấy Item", 4483362458)
-Xc:CreateLabel(" ")
-Xc:CreateSection("Lấy sang đao⚔️")
+-- ==========================================
+-- TAB 2: LẤY ITEM
+-- ==========================================
+local ItemTab = Window:CreateTab("Lấy Item", 4483362458)
+ItemTab:CreateLabel(" ")
+ItemTab:CreateSection("Lấy sang đao⚔️")
 
-Xc:CreateToggle({
+ItemTab:CreateToggle({
     Name = "Tự lấy Tushita",
     CurrentValue = false,
     Flag = "ToggleZenAutoTushita",
-    Callback = function(Jc)
-        _G.ZenAutoTushita = Jc
+    Callback = function(val)
+        _G.ZenAutoTushita = val
     end
 })
-
-Xc:CreateToggle({
+ItemTab:CreateToggle({
     Name = "Tự lấy Yama",
     CurrentValue = false,
     Flag = "ToggleZenAutoYama",
-    Callback = function(Nc)
-        _G.ZenAutoYama = Nc
+    Callback = function(val)
+        _G.ZenAutoYama = val
     end
 })
-
-Xc:CreateToggle({
+ItemTab:CreateToggle({
     Name = "Nhiệm vụ Yama",
     CurrentValue = false,
     Flag = "ToggleZenCDKYM",
-    Callback = function(Rc)
-        _G.ZenCDK_YM = Rc
+    Callback = function(val)
+        _G.ZenCDK_YM = val
     end
 })
-
-Xc:CreateToggle({
+ItemTab:CreateToggle({
     Name = "Nhiệm vụ Tushita",
     CurrentValue = false,
     Flag = "ToggleZenCDKTS",
-    Callback = function(Vc)
-        _G.ZenCDK_TS = Vc
+    Callback = function(val)
+        _G.ZenCDK_TS = val
     end
 })
-
-Xc:CreateToggle({
+ItemTab:CreateToggle({
     Name = "Nhiệm vụ cuối cùng (CDK)",
     CurrentValue = false,
     Flag = "ToggleZenCDK",
-    Callback = function(_d)
-        _G.ZenCDK = _d
+    Callback = function(val)
+        _G.ZenCDK = val
     end
 })
 
-local _g = di:CreateTab("PvP⚔️", 4483362458)
-_g:CreateSection("Chọn người chơi (Dùng chung cho Aim, ESP, Hitbox & Bay)")
+-- ==========================================
+-- TAB 3: PVP
+-- ==========================================
+local PvPTab = Window:CreateTab("PvP⚔️", 4483362458)
+PvPTab:CreateSection("Chọn người chơi (Dùng chung cho Aim, ESP, Hitbox & Bay)")
 
-local td = _g:CreateDropdown({
+local TargetDropdown = PvPTab:CreateDropdown({
     Name = "Chọn người chơi mục tiêu",
-    Options = ud(),
+    Options = getPlayerList(),
     CurrentOption = {""},
     MultipleOptions = false,
     Flag = "GlobalTargetDropdown",
-    Callback = function(id)
-        hd = id[1]
-        if Ef then
-            Wf()
+    Callback = function(selected)
+        targetName = selected[1]
+        if hitboxEnabled then
+            resetHitbox()
         end
     end
 })
 
-_g:CreateButton({
+PvPTab:CreateButton({
     Name = "Làm mới danh sách người chơi",
     Callback = function()
-        td:Refresh(ud())
-        pj:Notify({
+        TargetDropdown:Refresh(getPlayerList())
+        Rayfield:Notify({
             Title = "tiktok: hydradat",
             Content = "Đã cập nhật danh sách người chơi!",
             Duration = 2
@@ -382,281 +391,300 @@ _g:CreateButton({
     end
 })
 
-sd.PlayerAdded:Connect(function()
-    td:Refresh(ud())
+Players.PlayerAdded:Connect(function()
+    TargetDropdown:Refresh(getPlayerList())
 end)
-sd.PlayerRemoving:Connect(function()
+Players.PlayerRemoving:Connect(function()
     task.wait(0.1)
-    td:Refresh(ud())
+    TargetDropdown:Refresh(getPlayerList())
 end)
 
-_g:CreateSection("Aim Chiêu, ESP & Hitbox")
-local wd = _g:CreateToggle({
+PvPTab:CreateSection("Aim Chiêu, ESP & Hitbox")
+PvPTab:CreateToggle({
     Name = "Bật Aim Chiêu (Khoá thẳng mục tiêu không lệch)",
     CurrentValue = false,
     Flag = "ToggleAimSkill",
-    Callback = function(zd)
-        if zd then
-            Ad = true
-            Bd = Ng.RenderStepped:Connect(function()
-                local Dd, de = Sg()
-                local Nd = Ug.Character
-                local _e = Nd and Nd:FindFirstChild("HumanoidRootPart")
-                local Rd = Nd and Nd:FindFirstChild("Humanoid")
-                if de and _e and Rd then
-                    Rd.AutoRotate = false
-                    local ae = Vector3.new(de.Position.X, _e.Position.Y, de.Position.Z)
-                    if (ae - _e.Position).Magnitude > 0.1 then
-                        _e.CFrame = CFrame.lookAt(_e.Position, ae)
+    Callback = function(enabled)
+        if enabled then
+            aimEnabled = true
+            aimConn = RunService.RenderStepped:Connect(function()
+                local _, targetHRP = getTarget()
+                local char = LocalPlayer.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                local hum = char and char:FindFirstChild("Humanoid")
+                if targetHRP and hrp and hum then
+                    hum.AutoRotate = false
+                    local flatLook = Vector3.new(targetHRP.Position.X, hrp.Position.Y, targetHRP.Position.Z)
+                    if (flatLook - hrp.Position).Magnitude > 0.1 then
+                        hrp.CFrame = CFrame.lookAt(hrp.Position, flatLook)
                     end
-                    ce.CFrame = CFrame.lookAt(ce.CFrame.Position, de.Position)
+                    Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, targetHRP.Position)
                 end
             end)
         else
-            ee()
+            stopAim()
         end
     end
 })
 
-local fe = _g:CreateToggle({
+PvPTab:CreateToggle({
     Name = "Bật ESP Tia (Kèm % Màu và Khoảng cách)",
     CurrentValue = false,
     Flag = "ToggleBeamESP",
-    Callback = function(je)
-        Le = je
-        if Le then
-            Ye = Instance.new("Attachment")
-            af = Instance.new("Attachment")
-            vf = Instance.new("Beam")
-            vf.Attachment0 = Ye
-            vf.Attachment1 = af
-            vf.Color = ColorSequence.new(Color3.fromRGB(0, 255, 0))
-            vf.FaceCamera = true
-            vf.Width0 = 0.8
-            vf.Width1 = 0.8
-            xf = Instance.new("BillboardGui")
-            xf.Name = "HydradatEspInfo"
-            xf.Size = UDim2.new(0, 200, 0, 50)
-            xf.StudsOffset = Vector3.new(0, 3, 0)
-            xf.AlwaysOnTop = true
+    Callback = function(enabled)
+        espEnabled = enabled
+        if espEnabled then
+            att0 = Instance.new("Attachment")
+            att1 = Instance.new("Attachment")
 
-            local qf = Instance.new("TextLabel", xf)
-            qf.Size = UDim2.new(1, 0, 1, 0)
-            qf.BackgroundTransparency = 1
-            qf.TextColor3 = Color3.fromRGB(0, 255, 0)
-            qf.TextStrokeTransparency = 0
-            qf.TextSize = 14
-            qf.Font = Enum.Font.SourceSansBold
+            beamObj = Instance.new("Beam")
+            beamObj.Attachment0 = att0
+            beamObj.Attachment1 = att1
+            beamObj.Color = ColorSequence.new(Color3.fromRGB(0, 255, 0))
+            beamObj.FaceCamera = true
+            beamObj.Width0 = 0.8
+            beamObj.Width1 = 0.8
 
-            Je = Ng.RenderStepped:Connect(function()
-                if not Le then
-                    yf()
+            espGui = Instance.new("BillboardGui")
+            espGui.Name = "HydradatEspInfo"
+            espGui.Size = UDim2.new(0, 200, 0, 50)
+            espGui.StudsOffset = Vector3.new(0, 3, 0)
+            espGui.AlwaysOnTop = true
+
+            espLabel = Instance.new("TextLabel", espGui)
+            espLabel.Size = UDim2.new(1, 0, 1, 0)
+            espLabel.BackgroundTransparency = 1
+            espLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+            espLabel.TextStrokeTransparency = 0
+            espLabel.TextSize = 14
+            espLabel.Font = Enum.Font.SourceSansBold
+
+            espConn = RunService.RenderStepped:Connect(function()
+                if not espEnabled then
+                    clearBeamESP()
                     return
                 end
-                local Re = Ug.Character
-                local of = Re and Re:FindFirstChild("HumanoidRootPart")
-                local rf, pf = Sg()
-                if of and rf and pf then
-                    Ye.Parent = of
-                    af.Parent = pf
-                    vf.Parent = of
-                    vf.Enabled = true
-                    xf.Parent = pf
-                    local mf = rf.Character:FindFirstChild("Humanoid")
-                    if mf then
-                        local sf = math.clamp(math.floor((mf.Health / mf.MaxHealth) * 100), 0, 100)
-                        local tf = math.floor((of.Position - pf.Position).Magnitude)
-                        qf.Text = string.format("%s\nHP: %d%% | Cách: %dm", rf.Name, sf, tf)
+                local myHRP = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                local targetPlr, targetHRP = getTarget()
+                if myHRP and targetPlr and targetHRP then
+                    att0.Parent = myHRP
+                    att1.Parent = targetHRP
+                    beamObj.Parent = myHRP
+                    beamObj.Enabled = true
+                    espGui.Parent = targetHRP
+
+                    local targetHum = targetPlr.Character and targetPlr.Character:FindFirstChild("Humanoid")
+                    if targetHum and targetHum.MaxHealth > 0 then
+                        local hpPercent = math.clamp(math.floor((targetHum.Health / targetHum.MaxHealth) * 100), 0, 100)
+                        local dist = math.floor((myHRP.Position - targetHRP.Position).Magnitude)
+                        espLabel.Text = string.format("%s\nHP: %d%% | Cách: %dm", targetPlr.Name, hpPercent, dist)
                     end
                 else
-                    if vf then
-                        vf.Enabled = false
-                    end
-                    if xf then
-                        xf.Parent = nil
-                    end
+                    if beamObj then beamObj.Enabled = false end
+                    if espGui then espGui.Parent = nil end
                 end
             end)
         else
-            yf()
+            clearBeamESP()
         end
     end
 })
 
-local zf = _g:CreateToggle({
+PvPTab:CreateToggle({
     Name = "Tăng Hitbox mục tiêu to gấp 3 (Xanh mát)",
     CurrentValue = false,
     Flag = "ToggleExpandHitbox",
-    Callback = function(Df)
-        Ef = Df
-        if Ef then
-            Ff = Ng.RenderStepped:Connect(function()
-                local Pf, Vf = Sg()
-                if Pf and Vf then
-                    if not Of[Pf] then
-                        Of[Pf] = Vf.Size
+    Callback = function(enabled)
+        hitboxEnabled = enabled
+        if hitboxEnabled then
+            hitboxConn = RunService.RenderStepped:Connect(function()
+                local targetPlr, targetHRP = getTarget()
+                if targetPlr and targetHRP then
+                    if not originalSizes[targetPlr] then
+                        originalSizes[targetPlr] = targetHRP.Size
                     end
-                    Vf.Size = Vector3.new(10, 10, 10)
-                    Vf.Color = Color3.fromRGB(0, 150, 255)
-                    Vf.Transparency = 0.5
-                    Vf.Material = Enum.Material.Neon
-                    Vf.CanCollide = false
+                    targetHRP.Size = Vector3.new(10, 10, 10)
+                    targetHRP.Color = Color3.fromRGB(0, 150, 255)
+                    targetHRP.Transparency = 0.5
+                    targetHRP.Material = Enum.Material.Neon
+                    targetHRP.CanCollide = false
                 end
             end)
         else
-            Wf()
+            resetHitbox()
         end
     end
 })
 
-_g:CreateSection("Bay theo người chơi (Tốc độ: 179)")
-local Yf = _g:CreateToggle({
+PvPTab:CreateSection("Bay theo người chơi (Tốc độ: 179)")
+PvPTab:CreateToggle({
     Name = "Bật bay theo người chơi",
     CurrentValue = false,
     Flag = "ToggleRainbowSurf",
-    Callback = function(bg)
-        if bg then
-            local eg = Sg()
-            if not eg then
-                pj:Notify({
+    Callback = function(enabled)
+        if enabled then
+            local targetPlr = getTarget()
+            if not targetPlr then
+                Rayfield:Notify({
                     Title = "tiktok: hydradat",
                     Content = "Vui lòng chọn người chơi mục tiêu trên trước!",
                     Duration = 3
                 })
                 return
             end
-            local ah = Ug.Character
-            local Ih = ah and ah:FindFirstChild("HumanoidRootPart")
-            local gh = ah and ah:FindFirstChild("Humanoid")
-            if not Ih or not gh then
+
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local hum = char and char:FindFirstChild("Humanoid")
+            if not hrp or not hum then
                 return
             end
-            Pg = true
-            local yg = Instance.new("Attachment")
-            yg.Name = "HydradatFlyAttachment"
-            yg.Parent = Ih
-            local yh = Instance.new("LinearVelocity")
-            yh.Name = "HydradatFlyVelocity"
-            yh.Attachment0 = yg
-            yh.MaxForce = 1 / 0
-            yh.VectorVelocity = Vector3.zero
-            yh.RelativeTo = Enum.ActuatorRelativeTo.World
-            yh.Parent = Ih
 
-            Eg = Ng.Stepped:Connect(function()
-                local Jg = Ug.Character
-                if Jg then
-                    for _, Lg in ipairs(Jg:GetDescendants()) do
-                        if Lg:IsA("BasePart") then
-                            Lg.CanCollide = false
+            isFlying = true
+            local att = Instance.new("Attachment")
+            att.Name = "HydradatFlyAttachment"
+            att.Parent = hrp
+
+            local lv = Instance.new("LinearVelocity")
+            lv.Name = "HydradatFlyVelocity"
+            lv.Attachment0 = att
+            lv.MaxForce = math.huge
+            lv.VectorVelocity = Vector3.zero
+            lv.RelativeTo = Enum.ActuatorRelativeTo.World
+            lv.Parent = hrp
+
+            noclipConn = RunService.Stepped:Connect(function()
+                local curChar = LocalPlayer.Character
+                if curChar then
+                    for _, part in ipairs(curChar:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
                         end
                     end
                 end
             end)
 
-            Mg = Ng.RenderStepped:Connect(function(Og)
-                if not Pg then
+            flyConn = RunService.RenderStepped:Connect(function()
+                if not isFlying then
                     return
                 end
-                local Qg, xh = Sg()
-                ah = Ug.Character
-                Ih = ah and ah:FindFirstChild("HumanoidRootPart")
-                gh = ah and ah:FindFirstChild("Humanoid")
-                if not xh or not Ih or not gh or not yh.Parent then
-                    Kh()
+                local _, targetHRP = getTarget()
+                char = LocalPlayer.Character
+                hrp = char and char:FindFirstChild("HumanoidRootPart")
+                hum = char and char:FindFirstChild("Humanoid")
+                if not targetHRP or not hrp or not hum or not lv.Parent then
+                    stopFollowFly()
                     return
                 end
-                gh.PlatformStand = true
-                local Jh = xh.Position + Vector3.new(0, 3, 0)
-                local nh = Ih.Position
-                local sh = Jh - nh
-                local Eh = sh.Magnitude
-                if Eh > 4 then
-                    local uh = sh.Unit
-                    yh.VectorVelocity = uh * 179
+
+                hum.PlatformStand = true
+                local goalPos = targetHRP.Position + Vector3.new(0, 3, 0)
+                local delta = goalPos - hrp.Position
+                local dist = delta.Magnitude
+
+                if dist > 4 then
+                    lv.VectorVelocity = delta.Unit * 179
                 else
-                    local Ch = Jh - (xh.CFrame.LookVector * 3)
-                    yh.VectorVelocity = Vector3.zero
-                    Ih.CFrame = CFrame.lookAt(Ch, Vector3.new(Jh.X, Ch.Y, Jh.Z))
+                    local hoverPos = goalPos - (targetHRP.CFrame.LookVector * 3)
+                    lv.VectorVelocity = Vector3.zero
+                    hrp.CFrame = CFrame.lookAt(hoverPos, Vector3.new(goalPos.X, hoverPos.Y, goalPos.Z))
                 end
-                if Eh > 1 then
-                    Ih.CFrame = CFrame.lookAt(Ih.Position, Vector3.new(Jh.X, Ih.Position.Y, Jh.Z))
+
+                if dist > 1 then
+                    hrp.CFrame = CFrame.lookAt(hrp.Position, Vector3.new(goalPos.X, hrp.Position.Y, goalPos.Z))
                 end
             end)
         else
-            Kh()
+            stopFollowFly()
         end
     end
 })
 
-local _i = di:CreateTab("Đảo Bóng 🏝️", 4483362458)
-_i:CreateSection("Trạng thái quét Đảo Bóng (Mirage Island)")
-local Rh = _i:CreateParagraph({
+-- ==========================================
+-- TAB 4: ĐẢO BÓNG
+-- ==========================================
+local MirageTab = Window:CreateTab("Đảo Bóng 🏝️", 4483362458)
+MirageTab:CreateSection("Trạng thái quét Đảo Bóng (Mirage Island)")
+
+local MirageParagraph = MirageTab:CreateParagraph({
     Title = "Quét Mirage Island",
     Content = "Mirage Island : False ❌"
 })
 
-spawn(function()
+task.spawn(function()
+    local lastMirage = ""
     while task.wait(0.2) do
         pcall(function()
-            if not workspace.Map:FindFirstChild("MysticIsland") and not workspace._WorldOrigin.Locations:FindFirstChild("Mirage Island") then
-                Rh:Set({
+            local mapFolder = workspace:FindFirstChild("Map")
+            local worldOrigin = workspace:FindFirstChild("_WorldOrigin")
+            local locations = worldOrigin and worldOrigin:FindFirstChild("Locations")
+            local found = (mapFolder and mapFolder:FindFirstChild("MysticIsland"))
+                or (locations and locations:FindFirstChild("Mirage Island"))
+
+            local text = found and "Mirage Island : True ✅" or "Mirage Island : False ❌"
+            if text ~= lastMirage then
+                MirageParagraph:Set({
                     Title = "Quét Mirage Island",
-                    Content = "Mirage Island : False ❌"
+                    Content = text
                 })
-            else
-                Rh:Set({
-                    Title = "Quét Mirage Island",
-                    Content = "Mirage Island : True ✅"
-                })
+                lastMirage = text
             end
         end)
     end
 end)
 
-_i:CreateSection("Tính năng di chuyển Đảo Bóng")
-_i:CreateToggle({
+MirageTab:CreateSection("Tính năng di chuyển Đảo Bóng")
+MirageTab:CreateToggle({
     Name = "Bay đến đảo",
     CurrentValue = false,
     Flag = "ToggleFindMirage",
-    Callback = function(Vh)
-        _G.ZenSea_FindMirage = Vh
+    Callback = function(val)
+        _G.ZenSea_FindMirage = val
     end
 })
-_i:CreateToggle({
+MirageTab:CreateToggle({
     Name = "Bay lên trên cao nhất",
     CurrentValue = false,
     Flag = "ToggleHighestMirage",
-    Callback = function(Yh)
-        _G.HighestMirage = Yh
+    Callback = function(val)
+        _G.HighestMirage = val
     end
 })
-_i:CreateToggle({
+MirageTab:CreateToggle({
     Name = "Nhìn trăng",
     CurrentValue = false,
     Flag = "ToggleLookMoon",
-    Callback = function(bi)
-        _G.LookM = bi
+    Callback = function(val)
+        _G.LookM = val
     end
 })
 
-local Ii = di:CreateTab("Fix Lag", 4483362458)
-Ii:CreateSection("Tùy chọn tiêu diệt hiệu ứng")
-Ii:CreateButton({
+-- ==========================================
+-- TAB 5: FIX LAG
+-- ==========================================
+local FixLagTab = Window:CreateTab("Fix Lag", 4483362458)
+FixLagTab:CreateSection("Tùy chọn tiêu diệt hiệu ứng")
+
+FixLagTab:CreateButton({
     Name = "Fix Lag Nhẹ (Xóa hiệu ứng game)",
     Callback = function()
         pcall(function()
-            Xi.GlobalShadows = false
-            Xi.FogEnd = 999999
+            Lighting.GlobalShadows = false
+            Lighting.FogEnd = 999999
         end)
-        for _, ni in ipairs(workspace:GetDescendants()) do
+        for _, obj in ipairs(workspace:GetDescendants()) do
             pcall(function()
-                if ni:IsA("ParticleEmitter") or ni:IsA("Trail") or ni:IsA("Fire") or ni:IsA("Smoke") or ni:IsA("Sparkles") then
-                    ni.Enabled = false
+                if obj:IsA("ParticleEmitter")
+                    or obj:IsA("Trail")
+                    or obj:IsA("Fire")
+                    or obj:IsA("Smoke")
+                    or obj:IsA("Sparkles")
+                then
+                    obj.Enabled = false
                 end
             end)
         end
-        pj:Notify({
+        Rayfield:Notify({
             Title = "tiktok: hydradat",
             Content = "Đã bật Fix Lag Nhẹ!",
             Duration = 3
@@ -664,30 +692,36 @@ Ii:CreateButton({
     end
 })
 
-Ii:CreateButton({
+FixLagTab:CreateButton({
     Name = "Fix Lag Bình Thường (Giảm hiệu ứng)",
     Callback = function()
         pcall(function()
-            Xi.GlobalShadows = false
-            Xi.Brightness = 2
-            Xi.FogEnd = 999999
-            local wi = workspace:FindFirstChildOfClass("Terrain")
-            if wi then
-                wi.WaterWaveSize = 0
-                wi.WaterReflectance = 0
+            Lighting.GlobalShadows = false
+            Lighting.Brightness = 2
+            Lighting.FogEnd = 999999
+            local terrain = workspace:FindFirstChildOfClass("Terrain")
+            if terrain then
+                terrain.WaterWaveSize = 0
+                terrain.WaterReflectance = 0
             end
         end)
-        for _, Gi in ipairs(workspace:GetDescendants()) do
+        for _, obj in ipairs(workspace:GetDescendants()) do
             pcall(function()
-                if Gi:IsA("BasePart") then
-                    Gi.Material = Enum.Material.SmoothPlastic
-                    Gi.Reflectance = 0
-                elseif Gi:IsA("ParticleEmitter") or Gi:IsA("Trail") or Gi:IsA("Fire") or Gi:IsA("Smoke") or Gi:IsA("Sparkles") or Gi:IsA("Explosion") then
-                    Gi:Destroy()
+                if obj:IsA("BasePart") then
+                    obj.Material = Enum.Material.SmoothPlastic
+                    obj.Reflectance = 0
+                elseif obj:IsA("ParticleEmitter")
+                    or obj:IsA("Trail")
+                    or obj:IsA("Fire")
+                    or obj:IsA("Smoke")
+                    or obj:IsA("Sparkles")
+                    or obj:IsA("Explosion")
+                then
+                    obj:Destroy()
                 end
             end)
         end
-        pj:Notify({
+        Rayfield:Notify({
             Title = "tiktok: hydradat",
             Content = "Đã bật Fix Lag Bình Thường!",
             Duration = 3
@@ -695,41 +729,49 @@ Ii:CreateButton({
     end
 })
 
-Ii:CreateButton({
+FixLagTab:CreateButton({
     Name = "Fix Lag Mạnh (Giảm hiệu ứng + Xóa màu game)",
     Callback = function()
         pcall(function()
-            Xi.GlobalShadows = false
-            Xi.Brightness = 1
-            Xi.FogEnd = 999999
-            local Pi = workspace:FindFirstChildOfClass("Terrain")
-            if Pi then
-                Pi.WaterWaveSize = 0
-                Pi.WaterReflectance = 0
+            Lighting.GlobalShadows = false
+            Lighting.Brightness = 1
+            Lighting.FogEnd = 999999
+            local terrain = workspace:FindFirstChildOfClass("Terrain")
+            if terrain then
+                terrain.WaterWaveSize = 0
+                terrain.WaterReflectance = 0
             end
-            local Wi = Xi:FindFirstChild("HydradatFixLagColor")
-            if not Wi then
-                Wi = Instance.new("ColorCorrectionEffect")
-                Wi.Name = "HydradatFixLagColor"
-                Wi.Saturation = -1
-                Wi.Parent = Xi
+            local cc = Lighting:FindFirstChild("HydradatFixLagColor")
+            if not cc then
+                cc = Instance.new("ColorCorrectionEffect")
+                cc.Name = "HydradatFixLagColor"
+                cc.Saturation = -1
+                cc.Parent = Lighting
             end
         end)
-        for _, oj in ipairs(workspace:GetDescendants()) do
+        for _, obj in ipairs(workspace:GetDescendants()) do
             pcall(function()
-                if oj:IsA("BasePart") then
-                    oj.Material = Enum.Material.SmoothPlastic
-                    oj.Reflectance = 0
-                    oj.CastShadow = false
-                    oj.Color = Color3.fromRGB(160, 160, 160)
-                elseif oj:IsA("Decal") or oj:IsA("Texture") then
-                    oj.Transparency = 1
-                elseif oj:IsA("ParticleEmitter") or oj:IsA("Trail") or oj:IsA("Fire") or oj:IsA("Smoke") or oj:IsA("Sparkles") or oj:IsA("Explosion") or oj:IsA("PointLight") or oj:IsA("SurfaceLight") then
-                    oj:Destroy()
+                if obj:IsA("BasePart") then
+                    obj.Material = Enum.Material.SmoothPlastic
+                    obj.Reflectance = 0
+                    obj.CastShadow = false
+                    obj.Color = Color3.fromRGB(160, 160, 160)
+                elseif obj:IsA("Decal") or obj:IsA("Texture") then
+                    obj.Transparency = 1
+                elseif obj:IsA("ParticleEmitter")
+                    or obj:IsA("Trail")
+                    or obj:IsA("Fire")
+                    or obj:IsA("Smoke")
+                    or obj:IsA("Sparkles")
+                    or obj:IsA("Explosion")
+                    or obj:IsA("PointLight")
+                    or obj:IsA("SurfaceLight")
+                then
+                    obj:Destroy()
                 end
             end)
         end
-        pj:Notify({
+        Rayfield:Notify({
             Title = "tiktok: hydradat",
             Content = "Đã bật Fix Lag Mạnh (Giảm hiệu ứng + Xóa màu)!",
             Duration = 3
