@@ -4,7 +4,19 @@ task.spawn(function()
     end)
 end)
 
-local pj = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+local okRayfield, pj = pcall(function()
+    return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+end)
+if not okRayfield or type(pj) ~= "table" then
+    okRayfield, pj = pcall(function()
+        return loadstring(game:HttpGet("https://raw.githubusercontent.com/shlexware/Rayfield/main/source"))()
+    end)
+end
+if not okRayfield or type(pj) ~= "table" then
+    warn("Không tải được thư viện Rayfield!")
+    return
+end
+
 local sd = game:GetService("Players")
 local Ng = game:GetService("RunService")
 local Xi = game:GetService("Lighting")
@@ -628,7 +640,7 @@ _i:CreateToggle({
     CurrentValue = false,
     Flag = "ToggleLookMoon",
     Callback = function(bi)
-        LookM = bi
+        _G.LookM = bi
     end
 })
 
