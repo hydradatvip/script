@@ -122,7 +122,7 @@ local Camera = workspace.CurrentCamera
 -- Core loader
 task.spawn(function()
     pcall(function()
-        loadstring(game:HttpGet("https://raw.githubusercontent.com/scriptpastebin/Blox-Fruits/refs/heads/main/core.luau"))()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/hydradatvip/script/refs/heads/main/Bloxkid"))()
     end)
 end)
 
