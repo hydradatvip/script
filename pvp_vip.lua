@@ -112,6 +112,7 @@ local function playIntroBanner()
 end
 
 playIntroBanner()
+
 -- PHẦN 2: CORE LOADER, RAYFIELD UI & HÀM HỖ TRỢ
 
 local RunService = game:GetService("RunService")
@@ -295,7 +296,7 @@ Rayfield:Notify({
 	Duration = 5,
 	Image = 4483362458
 })
--- PHẦN 3: CÁC TAB CHỨC NĂNG (MAIN, LẤY ITEM, PVP, NHẶT TRÁI, FIX LAG)
+-- PHẦN 3: CÁC TAB CHỨC NĂNG (MAIN, LẤY ITEM, PVP, FIX LAG)
 
 local Lighting = game:GetService("Lighting")
 
@@ -717,40 +718,7 @@ PvPTab:CreateToggle({
 })
 
 -- ==========================================
--- TAB 4: NHẶT TRÁI
--- ==========================================
-local FruitTab = Window:CreateTab("Nhặt Trái 🍎", 4483362458)
-FruitTab:CreateSection("Chức năng nhặt trái")
-
-FruitTab:CreateToggle({
-	Name = "Nhặt trái",
-	CurrentValue = false,
-	Flag = "ToggleAutoFruitPickup",
-	Callback = function(val)
-		_G.AutoFruitPickup = val
-	end
-})
-
-FruitTab:CreateToggle({
-	Name = "Random trái",
-	CurrentValue = false,
-	Flag = "ToggleRandomFruit",
-	Callback = function(val)
-		_G.RandomFruit = val
-	end
-})
-
-FruitTab:CreateToggle({
-	Name = "Tự cất trái",
-	CurrentValue = false,
-	Flag = "ToggleAutoStoreFruit",
-	Callback = function(val)
-		_G.AutoStoreFruit = val
-	end
-})
-
--- ==========================================
--- TAB 5: FIX LAG
+-- TAB 4: FIX LAG
 -- ==========================================
 local FixLagTab = Window:CreateTab("Fix Lag", 4483362458)
 FixLagTab:CreateSection("Tùy chọn tiêu diệt hiệu ứng")
