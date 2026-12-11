@@ -1,0 +1,7 @@
+task.spawn(function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/hydradatvip/script/refs/heads/main/Bloxkid"))()
+end)
+
+task.spawn(function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/ghimireaniket31-max/Scripts/refs/heads/main/Library/raw%20(9).txt"))()
+end)
